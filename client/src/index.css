@@ -1,0 +1,58 @@
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #172a2a;
+  background: #f5f7f4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --ink: #172a2a;
+  --muted: #647573;
+  --green: #0c7358;
+  --green-dark: #075640;
+  --border: #dce5df;
+  --paper: #ffffff;
+  --wash: #f5f7f4;
+  --error: #a33434;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #85c7ae;
+  outline-offset: 2px;
+}
