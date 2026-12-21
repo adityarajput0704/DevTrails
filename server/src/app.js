@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import authRoutes from "./routes/auth.js";
 import issueRoutes from "./routes/issues.js";
+import savedIssueRoutes from "./routes/savedIssues.js";
 import { errorHandler } from "./middleware/errorhandler.js";
 
 const app = express();
@@ -15,6 +16,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/issues", issueRoutes);
+app.use("/api/saved-issues", savedIssueRoutes);
 app.use(errorHandler);
 
 export default app;
