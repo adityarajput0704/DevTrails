@@ -137,7 +137,7 @@ async function fetchAndCacheIssues(language, level, key) {
   await IssueSearchCache.findOneAndUpdate(
     { key },
     { issues, expiresAt: new Date(Date.now() + cacheDurationMs) },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: "after" }
   );
 
   return issues;

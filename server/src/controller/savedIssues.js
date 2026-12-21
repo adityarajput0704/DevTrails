@@ -58,7 +58,7 @@ export async function updateSavedIssue(req, res) {
   const savedIssue = await SavedIssue.findOneAndUpdate(
     { _id: req.params.id, userId: req.userId },
     { $set: req.body },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   if (!savedIssue) return notFound(res);
