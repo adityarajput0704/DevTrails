@@ -5,7 +5,7 @@ const { default: app } = await import("./app.js");
 
 try {
   await connectDB();
-  const port = process.env.PORT || 5000;
+  const port = process.env.PORT || 5001;
   app.listen(port, () => console.log(`Server on port ${port}`));
 } catch (error) {
   console.error("Startup failed:", error.message);
