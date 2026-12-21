@@ -6,6 +6,7 @@ const signToken = (user) =>
   jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
 const publicUser = (user) => ({ id: user.id, name: user.name, email: user.email });
+const dummyPasswordHash = bcrypt.hashSync("devtrail-login-placeholder", 10);
 
 export async function register(req, res) {
   const { name, email, password } = req.body;
@@ -17,7 +18,8 @@ export async function register(req, res) {
 export async function login(req, res) {
   const { email, password } = req.body;
   const user = await User.findOne({ email });
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? dummyPasswordHash);
+  if (!user || !passwordMatches) {
     return res.status(401).json({ error: { code: "BAD_LOGIN", message: "Wrong email or password." } });
   }
   res.json({ token: signToken(user), user: publicUser(user) });

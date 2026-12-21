@@ -10,7 +10,7 @@ const registerSchema = z.object({
   email,
   password: z.string().min(8).max(72),
 });
-const loginSchema = z.object({ email, password: z.string().min(1) });
+const loginSchema = z.object({ email, password: z.string().min(1).max(72) });
 
 const router = Router();
 router.post("/register", validate(registerSchema), register);

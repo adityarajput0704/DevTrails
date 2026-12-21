@@ -1,9 +1,16 @@
 import jwt from "jsonwebtoken";
 
 export function requireAuth(req, res, next) {
-  const token = req.headers.authorization?.split(" ")[1];
+  const authorization = req.headers.authorization;
+  const match =
+    typeof authorization === "string" && /^Bearer\s+(\S+)$/i.exec(authorization);
+
+  if (!match) {
+    return res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Please log in." } });
+  }
+
   try {
-    req.userId = jwt.verify(token, process.env.JWT_SECRET).sub;
+    req.userId = jwt.verify(match[1], process.env.JWT_SECRET).sub;
     next();
   } catch {
     res.status(401).json({ error: { code: "UNAUTHORIZED", message: "Please log in." } });
