@@ -99,22 +99,38 @@ Set the backend's `CLIENT_URL` to the exact public frontend origin, such as `htt
 
 ## Tests
 
-Run the API test suite:
+Run the API suite:
 
 ```sh
 cd server && npm test
 ```
 
-The suite uses Vitest and Supertest with an in-memory MongoDB instance, and mocks GitHub API responses. The first run may download a MongoDB binary for `mongodb-memory-server`.
+The Vitest and Supertest suite uses an in-memory MongoDB instance and mocked GitHub responses. The first run may download a MongoDB binary for `mongodb-memory-server`.
+
+### Workflows verified
+
+- **Authentication:** registration and login, Bearer-only authorization, deleted-user token rejection, a 72-character password, rejection of a 73-character password, and a bcrypt comparison for an unknown email.
+- **Issue search:** protected access, GitHub query filters, locked-issue exclusion, score and reasons, cache reuse and expiration behavior, and one GitHub request for concurrent identical cache misses.
+- **Saved issues:** create, list, update, and delete; defaults; duplicate prevention per user; and rejection of another user's update or delete.
+- **Client:** `cd client && npm run build` and `npm run lint` pass. Browser checks with mocked API responses verified search/save/board interactions, retained search results when switching pages, and responsive layouts.
+
+The latest recorded backend test run passed all 6 tests. The browser checks used mocked API responses rather than a live backend.
+
+### Known limitations
+
+- Automated API tests use in-memory MongoDB and mocked GitHub responses; they do not verify a live MongoDB deployment or GitHub token/API access.
+- The cache tests verify expiry timestamps and that expired entries are refreshed when requested. MongoDB's background TTL deletion timing is not tested and is asynchronous.
+- Frontend browser checks used mock responses. A deployed frontend/backend connection has not been verified; production requires the correct `VITE_API_URL` and backend `CLIENT_URL`.
+- GitHub search is subject to GitHub availability and API rate limits.
 
 ## AI development experience: Code0
 
-I used Code0 as a coding assistant to implement and refine parts of DevTrails. I reviewed the changes and ran builds, lint checks, and tests rather than treating generated code as automatically verified.
+I used Code0 as a coding assistant to implement and refine features. I independently checked its changes with the API suite, client build and lint, and browser checks using mocked API responses.
 
-Specific tasks Code0 assisted with:
+Specific Code0 tasks and independent verification:
 
-1. Tightening authentication behavior, including the Bearer token scheme, login password limit, and a dummy password comparison for unknown email addresses.
-2. Implementing GitHub issue search with language and level filters, issue scoring explanations, and MongoDB caching.
-3. Building saved-issue CRUD with per-user ownership, duplicate prevention, status, priority, and notes.
-4. Creating the React/Vite login, search, and board pages, then refining responsive layouts and preserving search results when switching pages.
-5. Adding Vitest/Supertest API coverage with in-memory MongoDB and mocked GitHub responses, plus project setup documentation.
+1. **Authentication fixes:** Code0 helped enforce Bearer tokens, cap login passwords, and reduce the unknown-email timing difference. I verified the relevant cases in the API suite; they passed.
+2. **GitHub issue search:** Code0 helped implement language/level filters, scoring reasons, and MongoDB caching. I verified the filters, locked-issue exclusion, scores, cache refresh/reuse, and concurrent-request coalescing with mocked GitHub responses; the tests passed.
+3. **Saved-issue API:** Code0 helped implement CRUD, per-user ownership, and duplicate prevention. I verified create/list/update/delete, defaults, duplicate handling, and cross-user access rejection; the tests passed.
+4. **React client:** Code0 helped build and refine login, search, and board pages, including responsive layout and preserving search results between pages. I ran the client build and lint and checked search/save/board flows and page switching in a browser with mock API responses; these checks passed.
+5. **Test and deployment documentation:** Code0 helped add the API test suite, README, and configurable `VITE_API_URL`. I ran all 6 API tests and verified the client build with a sample production API URL; both checks passed. No live production deployment was verified.
