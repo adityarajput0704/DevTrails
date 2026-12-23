@@ -13,11 +13,16 @@ import { apiRequest } from "./api.js";
 import "./App.css";
 
 const AuthContext = createContext(null);
+const SearchStateContext = createContext(null);
 const statuses = ["interested", "working", "pr_raised", "merged", "dropped"];
 const priorities = ["low", "medium", "high"];
 
 function useAuth() {
   return useContext(AuthContext);
+}
+
+function useSearchState() {
+  return useContext(SearchStateContext);
 }
 
 function GuestOnly() {
@@ -27,8 +32,38 @@ function GuestOnly() {
 
 function ProtectedLayout() {
   const { token, userName, signOut } = useAuth();
+  const [language, setLanguage] = useState("JavaScript");
+  const [level, setLevel] = useState("beginner");
+  const [issues, setIssues] = useState([]);
+  const [searched, setSearched] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [savingId, setSavingId] = useState(null);
+  const [savedIds, setSavedIds] = useState([]);
 
   if (!token) return <Navigate to="/login" replace />;
+
+  const searchState = {
+    language,
+    setLanguage,
+    level,
+    setLevel,
+    issues,
+    setIssues,
+    searched,
+    setSearched,
+    loading: searchLoading,
+    setLoading: setSearchLoading,
+    error: searchError,
+    setError: setSearchError,
+    saveMessage,
+    setSaveMessage,
+    savingId,
+    setSavingId,
+    savedIds,
+    setSavedIds,
+  };
 
   return (
     <div className="app-shell">
@@ -49,7 +84,9 @@ function ProtectedLayout() {
         </div>
       </header>
       <main className="page-content">
-        <Outlet />
+        <SearchStateContext.Provider value={searchState}>
+          <Outlet />
+        </SearchStateContext.Provider>
       </main>
       <footer className="footer">DevTrails · Find an issue. Make a contribution.</footer>
     </div>
@@ -170,15 +207,26 @@ function AuthPage({ mode }) {
 
 function SearchPage() {
   const { token } = useAuth();
-  const [language, setLanguage] = useState("JavaScript");
-  const [level, setLevel] = useState("beginner");
-  const [issues, setIssues] = useState([]);
-  const [searched, setSearched] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [saveMessage, setSaveMessage] = useState("");
-  const [savingId, setSavingId] = useState(null);
-  const [savedIds, setSavedIds] = useState([]);
+  const {
+    language,
+    setLanguage,
+    level,
+    setLevel,
+    issues,
+    setIssues,
+    searched,
+    setSearched,
+    loading,
+    setLoading,
+    error,
+    setError,
+    saveMessage,
+    setSaveMessage,
+    savingId,
+    setSavingId,
+    savedIds,
+    setSavedIds,
+  } = useSearchState();
 
   async function handleSearch(event) {
     event.preventDefault();
@@ -220,9 +268,8 @@ function SearchPage() {
   return (
     <section>
       <div className="page-heading">
-        <p className="eyebrow">DISCOVER</p>
-        <h1>Find an issue worth solving.</h1>
-        <p className="muted">Choose a language and experience level to find open, unassigned work.</p>
+        <h1>Discover</h1>
+        <p className="muted">Browse open issues by language and experience level.</p>
       </div>
 
       <form className="search-form" onSubmit={handleSearch}>
@@ -277,16 +324,14 @@ function SearchPage() {
                 </div>
               </div>
               <p className="issue-description">{issue.body || "No description provided."}</p>
-              <div className="issue-meta">
-                <div className="label-list">
-                  {issue.labels.map((label) => <span className="tag" key={label}>{label}</span>)}
-                </div>
+              <div className="label-list">
+                {issue.labels.map((label) => <span className="tag" key={label}>{label}</span>)}
+              </div>
+              <div className="issue-actions">
                 <details className="score-reasons">
                   <summary>Why this score?</summary>
                   <ul>{issue.reasons.map((reason) => <li key={reason}>{reason}</li>)}</ul>
                 </details>
-              </div>
-              <div className="issue-actions">
                 <button
                   className="button button-secondary"
                   disabled={savingId === issue.id || savedIds.includes(issue.id)}
@@ -381,9 +426,8 @@ function BoardPage() {
   return (
     <section>
       <div className="page-heading">
-        <p className="eyebrow">YOUR WORK</p>
-        <h1>My issue board.</h1>
-        <p className="muted">Keep your saved issues, status, priorities, and notes together.</p>
+        <h1>My issues</h1>
+        <p className="muted">Track your saved issues and next steps.</p>
       </div>
 
       {error && <p className="notice notice-error" role="alert">{error}</p>}

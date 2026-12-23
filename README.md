@@ -1,30 +1,70 @@
 # DevTrails
 
-DevTrails helps you find open GitHub issues by language and experience level, then track the issues you want to work on.
+DevTrails helps developers find open GitHub issues that match a programming language and experience level, then save and track issues they want to work on.
+
+## Features
+
+- Register and log in with JWT-based authentication.
+- Search open, unlocked, unassigned GitHub issues by language and level: beginner, intermediate, or advanced.
+- View a 0–100 issue score and the reasons behind it.
+- Cache GitHub search results in MongoDB for 10 minutes.
+- Save issues to a personal board, update status, priority, and notes, or remove them.
+- Keep saved issues private to their owner and prevent duplicate saves by the same user.
+- Use a responsive interface for desktop and mobile.
+
+## Technologies
+
+- **Client:** React, Vite, React Router
+- **Server:** Node.js, Express
+- **Database:** MongoDB, Mongoose
+- **Authentication and validation:** JWT, bcryptjs, Zod
+- **Testing:** Vitest, Supertest, mongodb-memory-server
+- **External API:** GitHub Issue Search API
+
+## Architecture
+
+```text
+React client (Vite)
+       │ /api requests
+       ▼
+Express routes → middleware → controllers
+       │                         ├── GitHub Issue Search API
+       │                         └── Mongoose models
+       ▼
+    MongoDB
+```
+
+The Vite development server proxies `/api` requests to Express. The GitHub token stays on the server and is read from the server environment; it is never sent to the browser. MongoDB stores users, saved issues, and cached search results.
 
 ## Requirements
 
 - Node.js 20.19 or newer
-- MongoDB (local or hosted)
+- MongoDB, local or hosted
 - A GitHub token for issue search
 
-## Setup
+## Setup and installation
 
-Install dependencies from the repository root, then install the server and client dependencies:
+Clone the repository, then install dependencies for the root, server, and client:
 
 ```sh
+git clone https://github.com/<your-username>/devtrails.git
+cd devtrails
 npm install
 cd server && npm install
 cd ../client && npm install
 ```
 
-Create the server environment file and fill in your local values:
+Create a local server environment file and add your own values:
 
 ```sh
 cp server/.env.example server/.env
 ```
 
-Never commit `server/.env` or share its secret values. Start the server and client in separate terminals:
+Set `MONGO_URI`, `JWT_SECRET`, `GITHUB_TOKEN`, `CLIENT_URL`, and `PORT` in `server/.env`. Keep this file private; `.env` files are ignored by Git.
+
+## Run the application
+
+Start the backend and frontend in separate terminals from the project root:
 
 ```sh
 cd server && npm run dev
@@ -34,21 +74,41 @@ cd server && npm run dev
 cd client && npm run dev
 ```
 
-Open the Vite URL shown in the client terminal (normally `http://localhost:5173`). The client proxies `/api` requests to the Express server on port `5001`.
+Open the Vite URL shown in the client terminal (usually `http://localhost:5173`). The Express server listens on port `5001` by default.
 
-## API
+## Short demonstration
 
-- `POST /api/auth/register` and `POST /api/auth/login` create a session and return a JWT.
+1. Register an account or log in.
+2. On **Find issues**, choose a language and experience level, then search.
+3. Open **Why this score?** to see how a result was scored, then save an issue.
+4. Open **My board** to change its status or priority, add notes, or remove it.
+
+## API overview
+
+- `POST /api/auth/register` and `POST /api/auth/login` return a JWT.
 - Protected routes expect `Authorization: Bearer <JWT>`.
-- `GET /api/issues/search?language=JavaScript&level=beginner` searches open, unlocked, unassigned issues. Levels are `beginner`, `intermediate`, and `advanced`.
-- `/api/saved-issues` supports `POST` and `GET`; `/api/saved-issues/:id` supports `PATCH` and `DELETE`.
-
-The GitHub token is used only by the server. Issue search results are cached in MongoDB for 10 minutes.
+- `GET /api/issues/search?language=JavaScript&level=beginner` searches GitHub issues. Supported levels are `beginner`, `intermediate`, and `advanced`.
+- `POST /api/saved-issues` saves an issue; `GET /api/saved-issues` lists the current user's issues.
+- `PATCH /api/saved-issues/:id` updates status, priority, or notes; `DELETE /api/saved-issues/:id` removes an issue.
 
 ## Tests
+
+Run the API test suite:
 
 ```sh
 cd server && npm test
 ```
 
-The API tests use Vitest, Supertest, and an in-memory MongoDB instance. GitHub requests are mocked. The first test run may download a MongoDB binary for the in-memory server.
+The suite uses Vitest and Supertest with an in-memory MongoDB instance, and mocks GitHub API responses. The first run may download a MongoDB binary for `mongodb-memory-server`.
+
+## AI development experience: Code0
+
+I used Code0 as a coding assistant to implement and refine parts of DevTrails. I reviewed the changes and ran builds, lint checks, and tests rather than treating generated code as automatically verified.
+
+Specific tasks Code0 assisted with:
+
+1. Tightening authentication behavior, including the Bearer token scheme, login password limit, and a dummy password comparison for unknown email addresses.
+2. Implementing GitHub issue search with language and level filters, issue scoring explanations, and MongoDB caching.
+3. Building saved-issue CRUD with per-user ownership, duplicate prevention, status, priority, and notes.
+4. Creating the React/Vite login, search, and board pages, then refining responsive layouts and preserving search results when switching pages.
+5. Adding Vitest/Supertest API coverage with in-memory MongoDB and mocked GitHub responses, plus project setup documentation.
