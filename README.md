@@ -76,6 +76,12 @@ cd client && npm run dev
 
 Open the Vite URL shown in the client terminal (usually `http://localhost:5173`). The Express server listens on port `5001` by default.
 
+## Production deployment
+
+When the frontend and backend are deployed separately, set `VITE_API_URL` in the frontend host's build environment to the public Express API base URL, including `/api`, for example `https://api.example.com/api`. You can copy `client/.env.example` to `client/.env.production` for a local production build and replace the example URL. Vite embeds this value at build time, so rebuild the frontend after changing it.
+
+Set the backend's `CLIENT_URL` to the exact public frontend origin, such as `https://app.example.com`, so Express CORS allows browser requests from the deployed site. Keep `GITHUB_TOKEN`, `JWT_SECRET`, and `MONGO_URI` in the backend host's private environment settings. The Vite proxy is only for local development.
+
 ## Short demonstration
 
 1. Register an account or log in.
