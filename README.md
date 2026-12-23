@@ -47,7 +47,7 @@ The Vite development server proxies `/api` requests to Express. The GitHub token
 Clone the repository, then install dependencies for the root, server, and client:
 
 ```sh
-git clone https://github.com/<your-username>/devtrails.git
+git clone https://github.com/adityarajput0704/devtrails.git
 cd devtrails
 npm install
 cd server && npm install
